@@ -1,0 +1,392 @@
+{
+  "metadata": {
+    "country": "PL",
+    "system": "Krajowy System e-Faktur (KSeF 2.0)",
+    "currency": "PLN",
+    "verified_at": "2026-12-02",
+    "authority": "Ministerstwo Finansów / Krajowa Administracja Skarbowa (KAS)",
+    "legal_basis": {
+      "primary_act": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (tekst jednolity: Dz.U. z 2026 r. poz. 1263 ze zm.)",
+      "ksef_2_amending_acts": [
+        "Ustawa z dnia 16 czerwca 2023 r. o zmianie ustawy o podatku od towarów i usług oraz niektórych innych ustaw (Dz.U. z 2023 r. poz. 1598 ze zm., w tym Dz.U. z 2024 r. poz. 852, poz. 1721 oraz Dz.U. z 2025 r. poz. 1203)"
+      ],
+      "pending_penalty_deferral_act_2026_12_02": "Ustawa z dnia 6 listopada 2026 r. o zmianie ustawy o podatku od towarów i usług oraz ustawy o zmianie ustawy o podatku od towarów i usług oraz niektórych innych ustaw (Sejm X kadencji, druk nr 3245; przyjęta przez Senat bez poprawek 26.11.2026, przekazana Prezydentowi do podpisu 27.11.2026)"
+    },
+    "primary_sources": [
+      "https://ksef.podatki.gov.pl/",
+      "https://ksef.podatki.gov.pl/etapy-wdrozenia-ksef",
+      "https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/numer-ksef-i-zbiorczy-identyfikator/",
+      "https://ksef.podatki.gov.pl/media/p4mpdzx1/opis-elementow-numeru_ksef.pdf",
+      "https://podatki.gov.pl/aktualnosci/ostatni-etap-wdrozenia-ksef-zmiany-od-1-stycznia-2027-r",
+      "https://raw.githubusercontent.com/CIRFMF/ksef-docs/main/faktury/numer-ksef.md",
+      "https://raw.githubusercontent.com/CIRFMF/ksef-docs/main/open-api.json",
+      "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf",
+      "https://www.sejm.gov.pl/Sejm10.nsf/PrzebiegProc.xsp?nr=3245",
+      "https://orka.sejm.gov.pl/proc10.nsf/ustawy/3245_u.htm"
+    ]
+  },
+  "ksef_number_format": {
+    "name_pl": "Numer KSeF (numer identyfikujący fakturę w Krajowym Systemie e-Faktur)",
+    "ksef_api_version_verified": "2.10.1",
+    "length_ksef_2": 35,
+    "length_ksef_1_legacy_compat": 36,
+    "compatibility_note": "W KSeF 2.0 (obowiązującym od 1 lutego 2026 r.) wszystkie nowe numery KSeF mają dokładnie 35 znaków. Format 36-znakowy (z dodatkowym myślnikiem w środku części technicznej 6-6) jest akceptowany przez API wyłącznie dla kompatybilności wstecznej z KSeF 1.0.",
+    "template_ksef_2": "9999999999-RRRRMMDD-FFFFFFFFFFFF-FF",
+    "template_ksef_1_legacy": "9999999999-RRRRMMDD-FFFFFF-FFFFFF-FF",
+    "separator": "-",
+    "segments": [
+      {
+        "order": 1,
+        "name": "nip_sprzedawcy",
+        "label_pl": "NIP sprzedawcy",
+        "length": 10,
+        "charset": "0-9",
+        "description": "10-cyfrowy numer identyfikacji podatkowej (NIP) sprzedawcy (Podmiot1), bez myślników ani prefiksu PL; podlega także walidacji sumy kontrolnej NIP (modulo 11, wagi [6, 5, 7, 2, 3, 4, 5, 6, 7])."
+      },
+      {
+        "order": 2,
+        "name": "data_przyjecia",
+        "label_pl": "Data przyjęcia / wystawienia faktury (RRRRMMDD)",
+        "length": 8,
+        "charset": "0-9",
+        "format": "YYYYMMDD",
+        "description": "Data przyjęcia faktury do dalszego przetwarzania w KSeF (wg opis-elementow-numeru_ksef.pdf oznaczana skrótowo jako data wystawienia w formacie RRRRMMDD; rok w schemacie OpenAPI >= 2020)."
+      },
+      {
+        "order": 3,
+        "name": "czesc_techniczna",
+        "label_pl": "Część techniczna",
+        "length": 12,
+        "charset": "0-9A-F (wielkie litery, zapis szesnastkowy)",
+        "description": "12-znakowy unikalny ciąg szesnastkowy generowany automatycznie przez system KSeF (w KSeF 1.0 zapisywany jako dwa 6-znakowe bloki oddzielone myślnikiem)."
+      },
+      {
+        "order": 4,
+        "name": "suma_kontrolna",
+        "label_pl": "Suma kontrolna CRC-8",
+        "length": 2,
+        "charset": "0-9A-F (wielkie litery, zapis szesnastkowy)",
+        "description": "Dwuznakowa szesnastkowa suma kontrolna wyliczana automatycznie algorytmem CRC-8."
+      }
+    ],
+    "checksum": {
+      "algorithm": "CRC-8",
+      "polynomial_hex": "0x07",
+      "initial_value_hex": "0x00",
+      "final_xor_hex": "0x00",
+      "reflect_input": false,
+      "reflect_output": false,
+      "input_data": "Pierwsze 32 znaki numeru KSeF w kodowaniu ASCII wraz z myślnikami, tj. NIP-RRRRMMDD-FFFFFFFFFFFF (bez ostatniego myślnika i bez 2 znaków sumy kontrolnej).",
+      "output_format": "2 znaki HEX wielkimi literami ([0-9A-F]{2}), dopełnione zerem wiodącym."
+    },
+    "nip_validation": {
+      "regex": "^[1-9]((\\d[1-9])|([1-9]\\d))\\d{7}$",
+      "weights": [
+        6,
+        5,
+        7,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "modulus": 11,
+      "rule": "Suma iloczynów pierwszych 9 cyfr przez wagi modulo 11 musi być różna od 10 i równa 10. cyfrze NIP."
+    },
+    "regex": {
+      "openapi_v2_official_35_or_36": "^([1-9](\\d[1-9]|[1-9]\\d)\\d{7})-(20[2-9][0-9]|2[1-9]\\d{2}|[3-9]\\d{3})(0[1-9]|1[0-2])(0[1-9]|[12]\\d|3[01])-([0-9A-F]{6})-?([0-9A-F]{6})-([0-9A-F]{2})$",
+      "strict_ksef_2_35_chars": "^([1-9](\\d[1-9]|[1-9]\\d)\\d{7})-(20[2-9][0-9]|2[1-9]\\d{2}|[3-9]\\d{3})(0[1-9]|1[0-2])(0[1-9]|[12]\\d|3[01])-([0-9A-F]{12})-([0-9A-F]{2})$"
+    },
+    "official_example": {
+      "value": "5265877635-20250826-0100001AF629-AF",
+      "source": "https://raw.githubusercontent.com/CIRFMF/ksef-docs/main/faktury/numer-ksef.md",
+      "nip": "5265877635",
+      "date": "2025-08-26",
+      "technical_part": "0100001AF629",
+      "crc8_hex": "AF"
+    },
+    "synthetic_valid_examples": [
+      {
+        "value": "5250001003-20270115-0100001A2B3C-40",
+        "note": "Syntetyczny przykład KSeF 2.0 (35 znaków): poprawny NIP (mod 11), data 2027-01-15, poprawna suma CRC-8 (0x40).",
+        "nip": "5250001003",
+        "date": "2027-01-15",
+        "technical_part": "0100001A2B3C",
+        "crc8_hex": "40"
+      },
+      {
+        "value": "7790002007-20270201-0200004D5E6F-0D",
+        "note": "Syntetyczny przykład KSeF 2.0 (35 znaków): poprawny NIP (mod 11), data 2027-02-01, poprawna suma CRC-8 (0x0D).",
+        "nip": "7790002007",
+        "date": "2027-02-01",
+        "technical_part": "0200004D5E6F",
+        "crc8_hex": "0D"
+      },
+      {
+        "value": "6760003007-20270310-0300007F8A9B-B6",
+        "note": "Syntetyczny przykład KSeF 2.0 (35 znaków): poprawny NIP (mod 11), data 2027-03-10, poprawna suma CRC-8 (0xB6).",
+        "nip": "6760003007",
+        "date": "2027-03-10",
+        "technical_part": "0300007F8A9B",
+        "crc8_hex": "B6"
+      }
+    ],
+    "synthetic_invalid_examples": [
+      {
+        "value": "5250001003-20270115-0100001A2B3C-FF",
+        "reason": "Błędna suma kontrolna CRC-8 (oczekiwano 40, podano FF)."
+      },
+      {
+        "value": "5250001003-20270115-0100001a2b3c-40",
+        "reason": "Niedozwolone małe litery w części technicznej (wymagane wyłącznie wielkie [0-9A-F])."
+      }
+    ]
+  },
+  "collective_identifier_format": {
+    "name_pl": "Identyfikator zbiorczy (IZ)",
+    "length": 35,
+    "template": "9999999999-IZRRRRMM-FFFFFFFFFFFF-FF",
+    "regex": "^([1-9](\\d[1-9]|[1-9]\\d)\\d{7})-IZ(20[2-9][0-9]|2[1-9]\\d{2}|[3-9]\\d{3})(0[1-9]|1[0-2])-([0-9A-F]{12})-([0-9A-F]{2})$",
+    "segments": [
+      {
+        "order": 1,
+        "name": "nip_sprzedawcy",
+        "length": 10,
+        "description": "10-cyfrowy NIP sprzedawcy (Podmiot1); wszystkie faktury objęte jednym identyfikatorem muszą mieć tego samego sprzedawcę."
+      },
+      {
+        "order": 2,
+        "name": "prefix_iz_i_okres",
+        "length": 8,
+        "format": "IZYYYYMM",
+        "description": "Stały prefiks IZ oraz rok i miesiąc wygenerowania identyfikatora zbiorczego."
+      },
+      {
+        "order": 3,
+        "name": "czesc_techniczna",
+        "length": 12,
+        "charset": "0-9A-F (wielkie litery)",
+        "description": "Unikalny ciąg 12 znaków szesnastkowych wyliczany automatycznie przez KSeF."
+      },
+      {
+        "order": 4,
+        "name": "suma_kontrolna",
+        "length": 2,
+        "charset": "0-9A-F (wielkie litery)",
+        "description": "Dwuznakowa suma kontrolna CRC-8 (polinom 0x07, wartość początkowa 0x00, liczona z pierwszych 32 znaków z myślnikami)."
+      }
+    ],
+    "operational_rules": {
+      "min_invoices": 2,
+      "max_invoices_default": 500,
+      "max_invoices_note": "Limit 500 numerów KSeF na jeden identyfikator zbiorczy może zostać zwiększony na indywidualny, uzasadniony wniosek użytkownika.",
+      "same_seller_required": true,
+      "multiple_buyers_allowed": true,
+      "who_can_generate": [
+        "Wystawca faktur (sprzedawca)",
+        "Odbiorca faktur (nabywca)",
+        "Podmiot trzeci z uprawnieniem do wystawiania, przeglądania faktur lub obsługi identyfikatorów zbiorczych"
+      ],
+      "optional_fields_on_generation": [
+        "Kwota płatności za fakturę (przydatne przy płatnościach częściowych)",
+        "Kod waluty",
+        "Opis faktur (maks. 512 znaków)"
+      ]
+    },
+    "official_example": {
+      "value": "1111111111-IZ202607-65ED02180000-E7",
+      "source": "https://api.ksef.mf.gov.pl/docs/v2",
+      "crc8_hex": "E7"
+    },
+    "synthetic_valid_examples": [
+      {
+        "value": "5250001003-IZ202701-010000AA11BB-FA",
+        "note": "Syntetyczny przykład identyfikatora zbiorczego (35 znaków): poprawny NIP (mod 11), okres 2027-01, poprawna suma CRC-8 (0xFA)."
+      },
+      {
+        "value": "7790002007-IZ202702-020000CC22DD-82",
+        "note": "Syntetyczny przykład identyfikatora zbiorczego (35 znaków): poprawny NIP (mod 11), okres 2027-02, poprawna suma CRC-8 (0x82)."
+      }
+    ]
+  },
+  "mandatory_schedule": {
+    "milestones": [
+      {
+        "stage": "voluntary_ksef_1",
+        "effective_date": "2022-01-01",
+        "end_date": "2026-01-25",
+        "scope": "Dobrowolne wystawianie faktur ustrukturyzowanych w KSeF 1.0.",
+        "legal_reference": "Ustawa o VAT (KSeF 1.0)"
+      },
+      {
+        "stage": "cutover_ksef_1_to_2",
+        "effective_date": "2026-01-26",
+        "end_date": "2026-01-31",
+        "scope": "Przerwa techniczna i trwałe wyłączenie KSeF 1.0 oraz MCU; przejście na KSeF 2.0.",
+        "legal_reference": "Komunikat MF (ksef.podatki.gov.pl/etapy-wdrozenia-ksef)"
+      },
+      {
+        "stage": "phase_1_large_taxpayers",
+        "effective_date": "2026-02-01",
+        "revenue_threshold_pln_gross": 200000000,
+        "revenue_reference_year": 2024,
+        "scope": "Obowiązkowe wystawianie faktur w KSeF 2.0 dla podatników, u których wartość sprzedaży wraz z kwotą podatku VAT w 2024 r. przekroczyła 200 000 000 zł, oraz obowiązkowy odbiór faktur w KSeF dla wszystkich podatników.",
+        "legal_reference": "Art. 106ga ust. 1 w zw. z art. 145l ustawy o VAT"
+      },
+      {
+        "stage": "phase_2_other_taxpayers",
+        "effective_date": "2026-04-01",
+        "revenue_threshold_pln_gross": 10000,
+        "threshold_period": "monthly_invoiced_sales_gross",
+        "scope": "Obowiązkowe wystawianie faktur w KSeF 2.0 dla pozostałych podatników, z wyjątkiem najmniejszych przedsiębiorców (wykluczonych cyfrowo), których łączna wartość sprzedaży brutto udokumentowana fakturami wystawionymi w danym miesiącu nie przekracza 10 000 zł (prawo do wystawiania faktur poza KSeF wygasa od faktury przekraczającej 10 000 zł).",
+        "legal_reference": "Art. 145m ust. 1–2 ustawy o VAT"
+      },
+      {
+        "stage": "phase_3_full_mandate_and_payments",
+        "effective_date": "2027-01-01",
+        "scope": "Pełny obowiązek KSeF 2.0 dla wszystkich przedsiębiorców niezależnie od wartości sprzedaży: wygasa zwolnienie miesięczne do 10 000 zł brutto (art. 145m), wygasa możliwość wystawiania faktur z kas rejestrujących oraz paragonów fiskalnych z NIP nabywcy do 450 zł brutto uznawanych za faktury uproszczone (art. 145n w zw. z art. 106e ust. 5 pkt 3), oraz wchodzi w życie obowiązek podawania numeru KSeF lub identyfikatora zbiorczego w przelewach B2B pomiędzy podatnikami VAT czynnymi i w komunikatach przelewu MPP (art. 108g i art. 108a ust. 3 pkt 3 oraz ust. 3b–3c).",
+        "legal_reference": "Art. 145m (wygasa 31.12.2026), art. 145n (wygasa 31.12.2026), art. 108g, art. 108a ust. 3 pkt 3 i ust. 3c ustawy o VAT"
+      }
+    ],
+    "transitional_exemptions_ending_2026_12_31": [
+      {
+        "code": "micro_monthly_10000_pln",
+        "valid_from": "2026-04-01",
+        "valid_until": "2026-12-31",
+        "threshold_pln_gross": 10000,
+        "period": "calendar_month",
+        "loss_rule": "Utrata prawa następuje od faktury, którą przekroczono 10 000 zł brutto sprzedaży fakturowanej w danym miesiącu.",
+        "legal_reference": "Art. 145m ust. 1–2 ustawy o VAT"
+      },
+      {
+        "code": "cash_register_invoices",
+        "valid_from": "2026-02-01",
+        "valid_until": "2026-12-31",
+        "scope": "Faktury elektroniczne lub papierowe wystawiane przy zastosowaniu kas rejestrujących.",
+        "legal_reference": "Art. 145n ust. 1 pkt 1 ustawy o VAT"
+      },
+      {
+        "code": "fiscal_receipts_with_nip_up_to_450_pln",
+        "valid_from": "2026-02-01",
+        "valid_until": "2026-12-31",
+        "threshold_pln_gross": 450,
+        "scope": "Paragony fiskalne z NIP nabywcy do kwoty 450 zł (albo 100 EUR) brutto uznawane za faktury uproszczone.",
+        "legal_reference": "Art. 145n ust. 1 pkt 2 w zw. z art. 106e ust. 5 pkt 3 ustawy o VAT"
+      }
+    ],
+    "permanent_statutory_exclusions": [
+      {
+        "legal_reference": "Art. 106ga ust. 2 pkt 1–2 ustawy o VAT",
+        "description": "Podatnicy nieposiadający siedziby ani stałego miejsca prowadzenia działalności gospodarczej w Polsce (lub gdy polskie stałe miejsce nie uczestniczy w transakcji); mogą wystawiać faktury w KSeF dobrowolnie (ust. 4)."
+      },
+      {
+        "legal_reference": "Art. 106ga ust. 2 pkt 3 ustawy o VAT",
+        "description": "Czynności rozliczane w procedurach szczególnych (OSS, IOSS, okazjonalny przewóz międzynarodowy – dział XII rozdziały 7, 7a i 9)."
+      },
+      {
+        "legal_reference": "Art. 106ga ust. 2 pkt 4 ustawy o VAT",
+        "description": "Faktury B2C na rzecz osób fizycznych nieprowadzących działalności gospodarczej (dobrowolne wystawianie w KSeF dozwolone na podstawie art. 106ga ust. 4)."
+      },
+      {
+        "legal_reference": "Art. 106ga ust. 2 pkt 5–6 ustawy o VAT",
+        "description": "Przypadki określone w rozporządzeniu MF na podstawie art. 106s oraz podatnicy korzystający ze zwolnienia podmiotowego SME z art. 113a ust. 1."
+      }
+    ],
+    "offline_and_outage_upload_deadlines": [
+      {
+        "mode": "offline24",
+        "legal_reference": "Art. 106nda ust. 1–2 ustawy o VAT",
+        "deadline": "Najpóźniej w następnym dniu roboczym po dniu wystawienia faktury."
+      },
+      {
+        "mode": "niedostepnosc_ksef",
+        "legal_reference": "Art. 106nh ust. 1–2 w zw. z art. 106ne ust. 4 ustawy o VAT",
+        "deadline": "Najpóźniej w następnym dniu roboczym po dniu zakończenia okresu niedostępności KSeF."
+      },
+      {
+        "mode": "awaria_ksef",
+        "legal_reference": "Art. 106nf ust. 1 i 4 w zw. z art. 106ne ust. 1 ustawy o VAT",
+        "deadline": "W terminie 7 dni roboczych od dnia zakończenia awarii wskazanego w komunikacie BIP MF."
+      },
+      {
+        "mode": "awaria_calkowita",
+        "legal_reference": "Art. 106ng w zw. z art. 106ne ust. 3 ustawy o VAT",
+        "deadline": "Brak obowiązku przesyłania do KSeF (faktury papierowe lub elektroniczne w okresie komunikatu w środkach społecznego przekazu)."
+      }
+    ]
+  },
+  "bank_transfers_2027": {
+    "effective_date": "2027-01-01",
+    "deferred": false,
+    "deferral_confirmation": "Obowiązek podawania numeru KSeF lub identyfikatora zbiorczego w przelewach od 1 stycznia 2027 r. NIE został odroczony (potwierdzone w oficjalnym FAQ MF KSeF 2.0 oraz w art. 2 pkt 2 lit. a ustawy z 6 listopada 2026 r., druk sejmowy nr 3245).",
+    "standard_b2b_transfers": {
+      "legal_reference": "Art. 108g ustawy o VAT",
+      "payer_requirement": "Podatnik zarejestrowany jako podatnik VAT czynny (w tym podmiot trzeci, np. faktor, będący podatnikiem VAT czynnym i płacący za faktury wystawione na rzecz nabywcy).",
+      "payee_requirement": "Inny podatnik zarejestrowany jako podatnik VAT czynny — status weryfikowany na białej liście VAT (art. 96b ust. 1) na dzień dokonywania płatności (art. 108g ust. 3).",
+      "payment_instruments": "Polecenie przelewu (art. 3 ust. 4 ustawy o usługach płatniczych) lub inny instrument płatniczy umożliwiający podanie tytułu transferu środków; przy poleceniu zapłaty obowiązek ciąży na wystawcy faktury (art. 108g ust. 2).",
+      "covered_invoices": "Faktury ustrukturyzowane (KSeF) oraz faktury wystawione w trybach offline24 (art. 106nda ust. 1) i niedostępności KSeF (art. 106nh ust. 1).",
+      "what_to_include_in_title": {
+        "single_invoice": "35-znakowy numer KSeF danej faktury.",
+        "multiple_invoices": "35-znakowy identyfikator zbiorczy (IZ) dla zbioru faktur tego samego sprzedawcy ALBO kilka numerów KSeF / kilka identyfikatorów zbiorczych (w ramach limitów znaków tytułu przelewu)."
+      },
+      "exceptions": "Wyłączenie z art. 108g ust. 4: faktury wystawione w trybie awaryjnym (art. 106nf / 106ng) oraz faktury offline24/niedostępność niewprowadzone do KSeF w związku z ogłoszoną awarią (art. 106ne ust. 1 i 3)."
+    },
+    "mpp_split_payment_transfers": {
+      "legal_reference": "Art. 108a ust. 3 pkt 3 oraz ust. 3a–3c ustawy o VAT",
+      "mandatory_mpp_threshold_pln_gross": 15000,
+      "mandatory_mpp_scope": "Towary i usługi z Załącznika nr 15 do ustawy o VAT, gdy kwota należności ogółem na fakturze przekracza 15 000 zł brutto (art. 108a ust. 1a).",
+      "single_invoice_mpp_rule": "W komunikacie przelewu MPP w polu numeru faktury wpisuje się numer KSeF faktury ustrukturyzowanej (art. 108a ust. 3 pkt 3).",
+      "batch_mpp_rule": "Dla faktur ustrukturyzowanych wystawionych przez jednego dostawcę w okresie od 1 dnia do 1 miesiąca można opłacić wybrane faktury (nie wszystkie z okresu jak dotąd) — w komunikacie przelewu MPP zamiast okresu wpisuje się identyfikator zbiorczy nadany przez KSeF (art. 108a ust. 3b pkt 1a i ust. 3c pkt 2)."
+    }
+  },
+  "penalties_regime": {
+    "legal_reference": "Art. 106ni ustawy z dnia 11 marca 2004 r. o podatku od towarów i usług (Dz.U. z 2026 r. poz. 1263)",
+    "grace_period_enacted": {
+      "from": "2026-02-01",
+      "until": "2026-12-31",
+      "description": "W obecnie ogłoszonym tekście jednolitym ustawy o VAT (Dz.U. z 2026 r. poz. 1263, przypis 23) art. 106ni ust. 1–3 i 5–7 ma datę wejścia w życie 1 stycznia 2027 r."
+    },
+    "legislative_deferral_to_2028_status_2026_12_02": {
+      "sejm_print": "Druk nr 3245 (Sejm X kadencji)",
+      "act_date": "2026-11-06",
+      "sejm_vote": "437 za, 1 przeciw, 1 wstrzymał się (posiedzenie nr 68, 06.11.2026)",
+      "senate_decision": "Bez poprawek (26.11.2026)",
+      "sent_to_president_date": "2026-11-27",
+      "status": "awaiting_presidential_signature_and_promulgation",
+      "planned_act_effective_date": "2026-12-31",
+      "deferred_penalties_effective_date": "2028-01-01",
+      "affected_provisions": "Art. 2 pkt 2 lit. b ustawy z 6 listopada 2026 r. przesuwa wejście w życie art. 106ni ust. 1–3 i 5–7 ustawy o VAT z 1 stycznia 2027 r. na 1 stycznia 2028 r. (dodatkowy rok bez kar pieniężnych KSeF). Jednocześnie art. 108g (numer KSeF w przelewach) pozostaje z datą wejścia w życie 1 stycznia 2027 r.",
+      "kas_audit_warning": "Ministerstwo Finansów (komunikat z 16.11.2026) podkreśla, że odroczenie kar nie zwalnia z obowiązku korzystania z KSeF od 1 stycznia 2027 r., a organy KAS będą weryfikować, czy niestosowanie KSeF nie prowadzi do nierzetelnego rozliczania podatku."
+    },
+    "sanctioned_violations_art_106ni_ust_1": [
+      {
+        "point": "Art. 106ni ust. 1 pkt 1",
+        "description": "Niewystawienie faktury ustrukturyzowanej przy użyciu KSeF wbrew obowiązkowi."
+      },
+      {
+        "point": "Art. 106ni ust. 1 pkt 2",
+        "description": "Wystawienie faktury niezgodnie z udostępnionym wzorem w okresie trwania awarii (art. 106ne ust. 1; w druku 3245 skreślono odwołanie do ust. 3), niedostępności (art. 106ne ust. 4) lub w trybie offline24 (art. 106nda ust. 1)."
+      },
+      {
+        "point": "Art. 106ni ust. 1 pkt 3",
+        "description": "Nieprzesłanie w wymaganym terminie do KSeF faktury wystawionej w trybie offline24 (art. 106nda ust. 1), awarii (art. 106nf ust. 1) lub niedostępności (art. 106nh ust. 1)."
+      }
+    ],
+    "penalty_limits": {
+      "invoice_with_vat_max_percent": 100,
+      "invoice_with_vat_basis": "Do 100 % kwoty podatku VAT wykazanego na fakturze wystawionej poza KSeF.",
+      "invoice_without_vat_max_percent": 18.7,
+      "invoice_without_vat_basis": "Do 18,7 % kwoty należności ogółem wykazanej na fakturze bez wykazanego podatku (np. faktury zwolnione z VAT, stawka 0 %, odwrotne obciążenie)."
+    },
+    "enforcement_and_exceptions": {
+      "issuing_authority": "Naczelnik urzędu skarbowego w drodze decyzji administracyjnej.",
+      "payment_deadline_days": 14,
+      "payment_rule": "Uiszczana bez wezwania na rachunek właściwego urzędu skarbowego w terminie 14 dni od doręczenia decyzji (art. 106ni ust. 3); stanowi dochód budżetu państwa (ust. 2).",
+      "kks_exclusion_art_106ni_ust_4": "Nie wszczyna się postępowania w sprawach o przestępstwa skarbowe lub wykroczenia skarbowe (KKS) w przypadku niedopełnienia obowiązku z art. 106ga ust. 1, art. 106nda ust. 2, art. 106nf ust. 4 lub art. 106nh ust. 2 (przepis obowiązuje już bez odroczenia).",
+      "administrative_procedure": "Stosuje się dział IVA Kodeksu postępowania administracyjnego (art. 106ni ust. 5 — w tym przesłanki miarkowania i odstąpienia od nałożenia administracyjnej kary pieniężnej) oraz odpowiednio dział IV Ordynacji podatkowej (ust. 6).",
+      "entrepreneurs_law_exclusion": "Nie stosuje się art. 21a ustawy Prawo przedsiębiorców (art. 106ni ust. 7)."
+    }
+  }
+}
